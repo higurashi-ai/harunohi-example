@@ -1,0 +1,28 @@
+{
+  "name": "harunohi-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
+    "prebuild": "node scripts/prepare-reference.mjs",
+    "build": "npm run typecheck && vite build && vite build --mode menu",
+    "dev": "npm run build && wrangler pages dev --port 8787",
+    "dev:calls": "node scripts/prepare-reference.mjs && wrangler dev -c wrangler.calls.jsonc --port 8788",
+    "deploy": "npm run build && wrangler deploy -c wrangler.calls.jsonc && wrangler pages deploy --branch main"
+  },
+  "dependencies": {
+    "@catchlight/player": "0.5.0",
+    "jose": "^6.3.0",
+    "lucide-static": "^0.562.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261201.1",
+    "typescript": "5.9.3",
+    "vite": "^8.4.1",
+    "wrangler": "^4.78.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

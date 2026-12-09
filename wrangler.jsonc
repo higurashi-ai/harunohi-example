@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "harunohi-example",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-02",
+  "durable_objects": {
+    "bindings": [{ "name": "VOICE_CALLS", "class_name": "AccountCalls", "script_name": "harunohi-example-calls" }]
+  }
+}

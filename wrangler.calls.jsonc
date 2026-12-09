@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "harunohi-example-calls",
+  "main": "worker/account-calls.ts",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "VOICE_PROVIDER": "higurashi"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "VOICE_CALLS", "class_name": "AccountCalls" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AccountCalls"] }]
+}
