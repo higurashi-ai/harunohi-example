@@ -1,6 +1,8 @@
 # Haru no Hi
 
 Higurashi Realtime API を使った音声会話のサンプルです。ブラウザでシナリオを読み進めると、ハルと音声で会話できます。
+HaruのAPI申請及びデモは次のURLからご確認頂けます。
+https://haru.higurashi.ai/
 
 ## 通話の流れ
 
