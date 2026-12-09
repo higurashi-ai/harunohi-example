@@ -8,6 +8,7 @@ export interface AuthEnv {
   AUTH0_CLIENT_SECRET?: string;
   AUTH0_CONNECTION?: string;
   AUTH0_ALLOWED_ORIGINS?: string;
+  AUTH0_ALLOW_ALL_GOOGLE_USERS?: string;
   AUTH0_ALLOWED_EMAIL_DOMAINS?: string;
   AUTH0_ALLOWED_EMAILS?: string;
   SESSION_SECRET?: string;
@@ -29,18 +30,20 @@ const jwksCache = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 export function authConfig(url: URL, env: AuthEnv) {
   const local = url.protocol === 'http:' && url.hostname === 'localhost';
   const origins = env.AUTH0_ALLOWED_ORIGINS?.split(',').map((origin) => origin.trim()) ?? [];
+  const allowAllGoogleUsers = env.AUTH0_ALLOW_ALL_GOOGLE_USERS === 'true';
   const domains = env.AUTH0_ALLOWED_EMAIL_DOMAINS?.toLowerCase().split(/[\s,]+/).filter(Boolean) ?? [];
   const emails = env.AUTH0_ALLOWED_EMAILS?.toLowerCase().split(/[\s,]+/).filter(Boolean) ?? [];
   if (!env.AUTH0_DOMAIN || !/^[a-z0-9.-]+\.[a-z]+$/i.test(env.AUTH0_DOMAIN) ||
       !env.AUTH0_CLIENT_ID || !env.AUTH0_CLIENT_SECRET || !env.AUTH0_CONNECTION ||
       !env.SESSION_SECRET || !/^[A-Za-z0-9_-]{43}$/.test(env.SESSION_SECRET) ||
-      !origins.includes(url.origin) || (!local && url.protocol !== 'https:') || (!domains.length && !emails.length)) {
+      !origins.includes(url.origin) || (!local && url.protocol !== 'https:') ||
+      (!allowAllGoogleUsers && !domains.length && !emails.length)) {
     return undefined;
   }
   return {
     issuer: `https://${env.AUTH0_DOMAIN.toLowerCase()}/`, client: env.AUTH0_CLIENT_ID,
     secret: env.AUTH0_CLIENT_SECRET, connection: env.AUTH0_CONNECTION, key: base64url.decode(env.SESSION_SECRET),
-    origin: url.origin, local, domains, emails, callback: url.origin + '/api/auth/callback',
+    origin: url.origin, local, allowAllGoogleUsers, domains, emails, callback: url.origin + '/api/auth/callback',
   };
 }
 
@@ -49,7 +52,8 @@ type AuthConfig = NonNullable<ReturnType<typeof authConfig>>;
 function canSignIn(email: string, config: AuthConfig) {
   const lower = email.toLowerCase();
   const parts = lower.split('@');
-  return parts.length === 2 && Boolean(parts[0]) && (config.domains.includes(parts[1]) || config.emails.includes(lower));
+  return parts.length === 2 && Boolean(parts[0] && parts[1]) &&
+    (config.allowAllGoogleUsers || config.domains.includes(parts[1]) || config.emails.includes(lower));
 }
 
 function cookieName(name: string, config: AuthConfig) {

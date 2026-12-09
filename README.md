@@ -39,6 +39,8 @@ Auth0 で Regular Web Application を作成し、Google 接続を有効にしま
 
 メールドメイン単位で許可する場合は、`AUTH0_ALLOWED_EMAIL_DOMAINS` にドメインを設定できます。
 
+一般公開する場合は、`AUTH0_ALLOW_ALL_GOOGLE_USERS` を `true` に設定します。メールアドレスの確認が済んだ Google アカウントでログインできます。Google Cloud でも、OAuth アプリのユーザーの種類を External に設定して公開します。
+
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
 ```
@@ -59,7 +61,7 @@ npm run dev
 
 ## Cloudflare にデプロイする
 
-`wrangler.jsonc` の `vars` に Auth0 のドメイン、クライアント ID、接続名、許可オリジン、ログインを許可するメールアドレスまたはドメインを設定します。Auth0 にはデプロイ先の `/api/auth/callback` と `/` の URL を登録します。
+`wrangler.jsonc` の `vars` に Auth0 のドメイン、クライアント ID、接続名、許可オリジン、対象ユーザーの設定を記入します。Auth0 にはデプロイ先の `/api/auth/callback` と `/` の URL を登録します。
 
 Wrangler にログインします。初回は通話用 Worker をデプロイし、Pages プロジェクトを作成してから、それぞれのシークレットを登録します。
 
